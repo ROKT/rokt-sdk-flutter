@@ -1,0 +1,7 @@
+# The example app's Ruby tooling (CocoaPods) is used only to build the example and in CI.
+# CocoaPods, up to and including 1.17.0, requires activesupport < 8, and this advisory is fixed
+# only in activesupport 8.0.5.2 and later. Remove this entry once CocoaPods allows activesupport 8.
+[[IgnoredVulns]]
+id = "GHSA-8474-xrp6-wh69"
+ignoreUntil = 2027-03-01
+reason = "No fixed activesupport release that CocoaPods 1.17.0 accepts; build-time tooling only."
