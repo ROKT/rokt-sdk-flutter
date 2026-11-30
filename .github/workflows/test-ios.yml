@@ -38,6 +38,9 @@ jobs:
           flutter-version: ${{ env.IOS_FLUTTER_VERSION }}
           channel: stable
           cache: true
+          # Keys differ from the action defaults so release jobs never restore what this job saves.
+          cache-key: "unprivileged-flutter-:os:-:channel:-:version:-:arch:-:hash:"
+          pub-cache-key: "unprivileged-flutter-pub-:os:-:channel:-:version:-:arch:-:hash:"
 
       - name: Get all packages Flutter
         working-directory: example
@@ -67,6 +70,9 @@ jobs:
           flutter-version: ${{ env.IOS_FLUTTER_VERSION }}
           channel: stable
           cache: true
+          # Keys differ from the action defaults so release jobs never restore what this job saves.
+          cache-key: "unprivileged-flutter-:os:-:channel:-:version:-:arch:-:hash:"
+          pub-cache-key: "unprivileged-flutter-pub-:os:-:channel:-:version:-:arch:-:hash:"
 
       - name: Set up Xcode
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 #v1.7.0
@@ -218,6 +224,9 @@ jobs:
           flutter-version: ${{ env.IOS_FLUTTER_VERSION }}
           channel: stable
           cache: true
+          # Keys differ from the action defaults so release jobs never restore what this job saves.
+          cache-key: "unprivileged-flutter-:os:-:channel:-:version:-:arch:-:hash:"
+          pub-cache-key: "unprivileged-flutter-pub-:os:-:channel:-:version:-:arch:-:hash:"
 
       - name: Set up Xcode
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 #v1.7.0

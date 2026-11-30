@@ -4,7 +4,7 @@ name: Release – Notes
 # file at the main ref, so the release environment can admit main only and no workflow file
 # frozen in a v* tag can reach the release App's credentials. See Environments in RELEASING.md.
 on:
-  workflow_run: # zizmor: ignore[dangerous-triggers] Release – Publish runs only on v* tags, which only the release App can create.
+  workflow_run: # zizmor: ignore[dangerous-triggers] Acts only on runs whose commit a v* tag points at, and only the release App can create v* tags.
     workflows:
       - Release – Publish
     types:
@@ -27,13 +27,34 @@ jobs:
     environment: release
     permissions:
       actions: read # download the release-notes artifact from the publish run
+      contents: read # look up the release tag
     steps:
-      - name: Validate tag
+      # workflow_run matches workflows by name from any branch, and head_branch can be a branch
+      # named like a tag. Only a v* tag pointing at the run's commit proves the run is a release.
+      - name: Confirm the run is a release
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_PATH: ${{ github.event.workflow_run.path }}
         run: |
+          set -euo pipefail
           if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::'$TAG_NAME' is not a release tag"
+            exit 1
+          fi
+          if [[ "$RUN_PATH" != ".github/workflows/release-publish.yml" ]]; then
+            echo "::error::The triggering run did not come from release-publish.yml"
+            exit 1
+          fi
+          ref=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}" --jq '[.object.type, .object.sha] | @tsv')
+          type=${ref%%$'\t'*}
+          tag_sha=${ref#*$'\t'}
+          if [[ "$type" == "tag" ]]; then
+            tag_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${tag_sha}" --jq .object.sha)
+          fi
+          if [[ "$tag_sha" != "$HEAD_SHA" ]]; then
+            echo "::error::Tag $TAG_NAME does not point at the published commit"
             exit 1
           fi
 
