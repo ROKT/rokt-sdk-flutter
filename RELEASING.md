@@ -44,10 +44,16 @@ Release jobs run in two GitHub environments, configured in the repository settin
   deployment rule must allow tags matching `v*`; a branch-only rule blocks every release.
 - `release`: the jobs that use the release GitHub App, which open the release pull request, tag
   the release and open the release notes pull request. The App's credentials belong in this
-  environment's secrets, and its deployment rule must allow the `main` branch and tags matching `v*`.
+  environment's secrets, and its deployment rule must allow only the `main` branch. Every job in
+  this environment runs at `main`: the release notes job is in `release-notes.yml`, which a
+  `workflow_run` trigger starts from `main` after `Release – Publish` succeeds. A `v*` tag keeps
+  the workflow files of the commit it points at, so admitting tags here would let anyone with
+  write access dispatch an old release workflow, frozen in a tag, with the App's credentials.
 
 Jobs in these environments download the Flutter SDK rather than restore it from the Actions cache,
-which other jobs can write. For the same reason the draft workflow bumps the version, generates the
+which other jobs can write. Jobs that do cache the SDK set their own `cache-key` and
+`pub-cache-key`, different from the action's defaults, so no release job, including one frozen in
+an old tag, restores an entry they saved. For the same reason the draft workflow bumps the version, generates the
 changelog and runs the dry-run publish in a job with no environment, then a separate job in
 `release` copies the four release files and opens the pull request. Keep both when editing these
 workflows.

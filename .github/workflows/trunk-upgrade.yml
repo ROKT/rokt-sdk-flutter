@@ -33,6 +33,9 @@ jobs:
           flutter-version: ${{ vars.FLUTTER_VERSION }}
           channel: stable
           cache: true
+          # Keys differ from the action defaults so release jobs never restore what this job saves.
+          cache-key: "unprivileged-flutter-:os:-:channel:-:version:-:arch:-:hash:"
+          pub-cache-key: "unprivileged-flutter-pub-:os:-:channel:-:version:-:arch:-:hash:"
       - name: Get Flutter packages (root)
         run: flutter pub get
       - name: Get Flutter packages (example)
