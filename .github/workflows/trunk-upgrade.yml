@@ -14,7 +14,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ROKT/rokt-workflows/.github/workflows/trunk-upgrade.yml@da0c5fd5d38e9cf113a24ec9aaea079cc7d0bc40 # main
+    uses: ROKT/rokt-workflows/.github/workflows/trunk-upgrade.yml@0ad580625a32045b0cc54fabdc04188842c5e75b # main
 
   trunk-check:
     name: Trunk code check
@@ -33,6 +33,9 @@ jobs:
           flutter-version: ${{ vars.FLUTTER_VERSION }}
           channel: stable
           cache: true
+          # Keys differ from the action defaults so release jobs never restore what this job saves.
+          cache-key: "unprivileged-flutter-:os:-:channel:-:version:-:arch:-:hash:"
+          pub-cache-key: "unprivileged-flutter-pub-:os:-:channel:-:version:-:arch:-:hash:"
       - name: Get Flutter packages (root)
         run: flutter pub get
       - name: Get Flutter packages (example)

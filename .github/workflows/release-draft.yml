@@ -55,7 +55,7 @@ jobs:
           printf '%s\n' "$NEW_VERSION" > VERSION
       - name: Generate changelog from merged PR titles
         id: changelog
-        uses: ROKT/rokt-workflows/actions/generate-changelog@da0c5fd5d38e9cf113a24ec9aaea079cc7d0bc40 # main
+        uses: ROKT/rokt-workflows/actions/generate-changelog@0ad580625a32045b0cc54fabdc04188842c5e75b # main
         env:
           GH_TOKEN: ${{ github.token }}
         with:

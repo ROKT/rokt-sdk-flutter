@@ -1,0 +1,120 @@
+name: Release – Notes
+
+# Runs after a successful "Release – Publish" run. workflow_run always runs main's copy of this
+# file at the main ref, so the release environment can admit main only and no workflow file
+# frozen in a v* tag can reach the release App's credentials. See Environments in RELEASING.md.
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] Acts only on runs whose commit a v* tag points at, and only the release App can create v* tags.
+    workflows:
+      - Release – Publish
+    types:
+      - completed
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  upload-release-notes:
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      actions: read # download the release-notes artifact from the publish run
+      contents: read # look up the release tag
+    steps:
+      # workflow_run matches workflows by name from any branch, and head_branch can be a branch
+      # named like a tag. Only a v* tag pointing at the run's commit proves the run is a release.
+      - name: Confirm the run is a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_PATH: ${{ github.event.workflow_run.path }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$TAG_NAME' is not a release tag"
+            exit 1
+          fi
+          if [[ "$RUN_PATH" != ".github/workflows/release-publish.yml" ]]; then
+            echo "::error::The triggering run did not come from release-publish.yml"
+            exit 1
+          fi
+          ref=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}" --jq '[.object.type, .object.sha] | @tsv')
+          type=${ref%%$'\t'*}
+          tag_sha=${ref#*$'\t'}
+          if [[ "$type" == "tag" ]]; then
+            tag_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${tag_sha}" --jq .object.sha)
+          fi
+          if [[ "$tag_sha" != "$HEAD_SHA" ]]; then
+            echo "::error::Tag $TAG_NAME does not point at the published commit"
+            exit 1
+          fi
+
+      - name: Download release notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Check release notes file
+        env:
+          NOTES: ${{ runner.temp }}/release-notes/${{ github.event.workflow_run.head_branch }}.md
+        run: |
+          if [ ! -f "$NOTES" ] || [ -L "$NOTES" ]; then
+            echo "::error::Release notes file is missing or not a regular file"
+            exit 1
+          fi
+
+      - name: Generate a token
+        id: generate-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ secrets.SDK_RELEASE_GITHUB_APP_ID }}
+          private-key: ${{ secrets.SDK_RELEASE_GITHUB_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            rokt-docs
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ROKT/rokt-docs
+          token: ${{ steps.generate-token.outputs.token }}
+          ref: main
+          persist-credentials: false
+
+      - name: Move release notes to docs
+        env:
+          NOTES: ${{ runner.temp }}/release-notes/${{ github.event.workflow_run.head_branch }}.md
+          TAG_NAME: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          mkdir -p changelogs/flutter
+          cp "$NOTES" "changelogs/flutter/${TAG_NAME}.md"
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          commit-message: Update Flutter SDK Release Notes
+          branch: update-flutter-sdk-release-notes-${{ github.event.workflow_run.head_branch }}
+          title: NOJIRA - Update Flutter SDK Release Notes
+          base: main
+          body: |
+            # Update Flutter SDK Release Notes
+
+            Flutter SDK version ${{ github.event.workflow_run.head_branch }} has been released.
+
+            Please review and merge the PR to update the release notes.
+          labels: |
+            chore
