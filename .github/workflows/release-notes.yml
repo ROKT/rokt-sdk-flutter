@@ -83,13 +83,13 @@ jobs:
           private-key: ${{ secrets.SDK_RELEASE_GITHUB_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: |
-            rokt-docs
+            marketing
           permission-contents: write
           permission-pull-requests: write
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ROKT/rokt-docs
+          repository: ROKT/marketing
           token: ${{ steps.generate-token.outputs.token }}
           ref: main
           persist-credentials: false
@@ -99,8 +99,8 @@ jobs:
           NOTES: ${{ runner.temp }}/release-notes/${{ github.event.workflow_run.head_branch }}.md
           TAG_NAME: ${{ github.event.workflow_run.head_branch }}
         run: |
-          mkdir -p changelogs/flutter
-          cp "$NOTES" "changelogs/flutter/${TAG_NAME}.md"
+          mkdir -p rokt-docs/changelogs/flutter
+          cp "$NOTES" "rokt-docs/changelogs/flutter/${TAG_NAME}.md"
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
