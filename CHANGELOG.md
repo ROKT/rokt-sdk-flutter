@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-12-10
+
+### Fixed
+
+- Repair changelog and release comparison links ([#255](https://github.com/ROKT/rokt-sdk-flutter/pull/255))
+- Update Flutter Trunk Go runtime for Gitleaks
+- Bump Rokt Android SDK to 6.4.3
+
+### Changed
+
+- Bump ruby/setup-ruby from 1.329.0 to 1.332.0 in the github-actions-minor-patch group across 1 directory ([#256](https://github.com/ROKT/rokt-sdk-flutter/pull/256))
+- Soften CocoaPods resolution failures once Flutter 3.41 is required ([#257](https://github.com/ROKT/rokt-sdk-flutter/pull/257))
+- Upgrade trunk ([#258](https://github.com/ROKT/rokt-sdk-flutter/pull/258))
+- Download Flutter fresh in release jobs and split the release draft ([#259](https://github.com/ROKT/rokt-sdk-flutter/pull/259))
+- Update addressable and suppress unfixable activesupport advisory ([#265](https://github.com/ROKT/rokt-sdk-flutter/pull/265))
+- Run release environment jobs from main only ([#264](https://github.com/ROKT/rokt-sdk-flutter/pull/264))
+- Pin trunk-io/plugins to commit SHA for v1.11.0 ([#268](https://github.com/ROKT/rokt-sdk-flutter/pull/268))
+- Open Flutter release notes pull requests in the docs monorepo ([#271](https://github.com/ROKT/rokt-sdk-flutter/pull/271))
+- Remove the Dependabot configuration ([#272](https://github.com/ROKT/rokt-sdk-flutter/pull/272))
+- Add a version bump script for releases
+- Bump org.jetbrains.kotlin:kotlin-stdlib-jdk7 in /android
+- Remove unused cupertino_icons from the example app
+- Bump com.rokt:roktsdk from 6.2.1 to 6.4.1 in /android
+
 ## [5.2.0] - 2026-10-27
 
 ### Added
@@ -455,7 +479,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Introducing Rokt flutter SDK
 
-[unreleased]: https://github.com/ROKT/rokt-sdk-flutter/compare/v5.2.0...HEAD
+[unreleased]: https://github.com/ROKT/rokt-sdk-flutter/compare/v5.2.1...HEAD
+[5.2.1]: https://github.com/ROKT/rokt-sdk-flutter/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/ROKT/rokt-sdk-flutter/compare/v5.1.2...v5.2.0
 [5.1.2]: https://github.com/ROKT/rokt-sdk-flutter/compare/v5.1.1...v5.1.2
 [5.1.1]: https://github.com/ROKT/rokt-sdk-flutter/compare/v5.1.0...v5.1.1
