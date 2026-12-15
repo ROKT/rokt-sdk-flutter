@@ -122,9 +122,10 @@ fails. A clean analyze here means more than it usually does.
 The native Rokt SDK version appears in these places:
 
 - `ios/rokt_sdk/Package.swift` — `Rokt-Widget` from `https://github.com/ROKT/rokt-sdk-ios`, via
-  `.upToNextMajor`, which permits any minor within the major. This is the one iOS pin:
-  `ios/rokt_sdk.podspec` parses the version out of this line at `pod install` time and declares
-  the same range, so keep the URL and the `.upToNextMajor(from:)` form. The URL matches the one the
+  `.upToNextMajor`, which permits any minor within the major. `ios/rokt_sdk.podspec` parses the
+  major version out of this line at `pod install` time, so keep the URL and the
+  `.upToNextMajor(from:)` form. Its CocoaPods minimum is a separate constant, the newest
+  `Rokt-Widget` on the read-only CocoaPods trunk (5.6.0). The URL matches the one the
   mParticle Rokt kit uses, so an app with both resolves one copy of the SDK.
 - `android/build.gradle` — `com.rokt:roktsdk`, from Maven Central.
 - `example/ios/Runner.xcodeproj/project.pbxproj` — `RoktPaymentExtension`, as a Swift package with

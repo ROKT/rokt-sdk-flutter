@@ -15,7 +15,7 @@ let package = Package(
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         // rokt_sdk.podspec reads this version: keep the URL and the upToNextMajor(from:) form. The URL
         // matches the one the mParticle Rokt kit uses, so an app with both resolves one copy of the SDK.
-        .package(url: "https://github.com/ROKT/rokt-sdk-ios", .upToNextMajor(from: "5.3.4")),
+        .package(url: "https://github.com/ROKT/rokt-sdk-ios", .upToNextMajor(from: "5.6.3")),
     ],
     targets: [
         .target(

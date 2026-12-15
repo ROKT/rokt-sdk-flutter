@@ -125,7 +125,7 @@ Flutter versions before 3.41 can't build the plugin with Swift Package Manager. 
 
 ##### CocoaPods (deprecated)
 
-CocoaPods trunk becomes read-only on 2 December 2026, so no new Rokt pod versions can be published after that date. With Swift Package Manager turned off, `pod install` brings in the Rokt iOS SDK through the plugin, with no Podfile change. To stay on CocoaPods for now, turn Swift Package Manager off for your app in its `pubspec.yaml`:
+CocoaPods trunk became read-only on 2 December 2026, so CocoaPods has the Rokt iOS SDK up to 5.6.0. Later versions, including the latest security fixes, are only available with Swift Package Manager. With Swift Package Manager turned off, `pod install` brings in the Rokt iOS SDK through the plugin, with no Podfile change. To stay on CocoaPods for now, turn Swift Package Manager off for your app in its `pubspec.yaml`:
 
 ```yaml
 flutter:
@@ -264,7 +264,7 @@ roktEventChannel.receiveBroadcastStream().listen((dynamic event) {
 This Flutter plugin bundles native Rokt SDKs. Current versions are defined in the platform manifests:
 
 - Android: `android/build.gradle` (`com.rokt:roktsdk`)
-- iOS: `ios/rokt_sdk/Package.swift` (`Rokt-Widget`). `ios/rokt_sdk.podspec` reads the version from there, so CocoaPods and Swift Package Manager resolve the same range.
+- iOS: `ios/rokt_sdk/Package.swift` (`Rokt-Widget`). `ios/rokt_sdk.podspec` reads the major version from there. Its CocoaPods minimum stays at 5.6.0, the newest Rokt-Widget on CocoaPods trunk.
 
 ### Dependencies
 
